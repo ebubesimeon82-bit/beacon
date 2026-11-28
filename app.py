@@ -5,7 +5,7 @@ import streamlit as st
 
 st.set_page_config(page_title="Beacon", layout="wide")
 st.title("Beacon")
-st.caption("Spot the risk. Keep them learning. Retention and learning-quality early warning for education resources (SDG 12).")
+st.caption("Spot the risk. Keep them learning. Secondary-level retention and learning-quality early warning for education resources (SDG 12).")
 
 res = pd.read_csv("beacon_results.csv")
 gains = pd.read_csv("gains.csv")
@@ -14,14 +14,14 @@ m = json.load(open("metrics.json"))
 t1, t2, t3, t4, t5, t6 = st.tabs(["Risk map", "Country detail", "SDG 12 targeting", "Model and impact", "Budget allocator", "Why (SHAP)"])
 
 with t1:
-    st.caption("Risk = chance that a country has a high retention gap: most of its out-of-school children are beyond primary age.")
+    st.caption("Risk = chance that a country has a high secondary out-of-school rate (top quartile), predicted from primary enrolment, learning quality, education access, gender gaps and out-of-school counts.")
     bands = st.multiselect("Risk band", ["High", "Medium", "Low"], default=["High", "Medium"])
     view = res[res["band"].isin(bands)]
     c1, c2, c3 = st.columns(3)
     c1.metric("Countries shown", len(view))
     c2.metric("High risk", int((res["band"] == "High").sum()))
     c3.metric("Out-of-school children (shown)", f"{int(view['out_of_school'].sum()):,}")
-    st.dataframe(view[["Country", "Year", "band", "risk", "retention_gap", "out_of_school", "top_factors", "actions"]],
+    st.dataframe(view[["Country", "Year", "band", "risk", "sec_oos_rate", "out_of_school", "top_factors", "actions"]],
                  use_container_width=True, hide_index=True)
     fig = px.scatter(view, x="risk", y="out_of_school", color="band", hover_name="Country",
                      log_y=True, labels={"out_of_school": "Out-of-school children (log)"})
@@ -32,7 +32,7 @@ with t2:
     r = res[res["Country"] == country].iloc[0]
     st.subheader(f"{country}: {r['band']} risk ({r['risk']:.0%})")
     st.write(f"Latest year: {int(r['Year'])} | Out-of-school children: {int(r['out_of_school']):,} | "
-             f"Beyond primary age: {r['retention_gap']:.0%}")
+             f"Secondary out-of-school rate: {r['sec_oos_rate']:.1f}%")
     st.write(f"Learning shortfall: {r['learning_shortfall']:.0%} | Attend-but-not-learning index: {r['attend_not_learn']:.2f}")
     st.markdown("**Top risk factors**")
     for f in str(r["top_factors"]).split(" | "):
